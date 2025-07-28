@@ -1,0 +1,138 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Setup Plugin Project Structure",
+        "description": "Create the basic GoLand plugin project structure with proper Gradle configuration and dependencies",
+        "status": "done",
+        "priority": "high",
+        "details": "Set up the plugin project using IntelliJ Platform Plugin Template, configure build.gradle.kts for GoLand 2025.1.3, and establish proper project structure with src/main/kotlin and src/main/resources directories. Configure plugin.xml with basic plugin metadata.",
+        "testStrategy": "Verify project builds successfully and can be loaded in GoLand development instance"
+      },
+      {
+        "id": "2",
+        "title": "Research Console API Integration", 
+        "description": "Study IntelliJ Platform Console APIs and determine the best approach for capturing console output",
+        "status": "in-progress",
+        "priority": "high",
+        "details": "Research ConsoleView, ConsoleFilterProvider, ProcessHandler APIs. Understand how to hook into different console types (application, test, build). Identify the appropriate extension points and listeners needed.",
+        "testStrategy": "Create proof-of-concept code that can detect and access console output"
+      },
+      {
+        "id": "3",
+        "title": "Implement Console Output Capture",
+        "description": "Create the core mechanism to capture console output in real-time",
+        "status": "pending",
+        "priority": "high",
+        "details": "Implement ConsoleOutputCaptureService that can hook into GoLand's console system. Handle both stdout and stderr streams. Support multiple console types and ensure thread-safe capture.",
+        "testStrategy": "Test with various Go run configurations and verify all output is captured",
+        "dependencies": [
+          "2"
+        ]
+      },
+      {
+        "id": "4",
+        "title": "Create File Writing Service",
+        "description": "Implement the service responsible for writing captured console output to files",
+        "status": "pending",
+        "priority": "high",
+        "details": "Create FileWritingService with asynchronous file operations, proper error handling, and atomic writes. Support configurable output directories and file naming patterns.",
+        "testStrategy": "Test file creation, writing, and error scenarios with large output volumes"
+      },
+      {
+        "id": "5",
+        "title": "Design Configuration Schema",
+        "description": "Define the plugin configuration options and settings structure",
+        "status": "pending",
+        "priority": "medium",
+        "details": "Create configuration classes for plugin settings including output directory, file naming patterns, enable/disable per project, filtering options, and file rotation policies.",
+        "testStrategy": "Verify configuration can be serialized/deserialized and persisted correctly"
+      },
+      {
+        "id": "6",
+        "title": "Implement Settings UI",
+        "description": "Create the user interface for plugin configuration in GoLand preferences",
+        "status": "pending",
+        "priority": "medium",
+        "details": "Implement Configurable interface to add plugin settings to GoLand preferences. Create Swing/IntelliJ UI components for configuration options with proper validation.",
+        "testStrategy": "Test settings UI accessibility, validation, and proper save/load behavior",
+        "dependencies": [
+          "5"
+        ]
+      },
+      {
+        "id": "7",
+        "title": "Add File Management Features",
+        "description": "Implement file rotation, cleanup, and management features",
+        "status": "pending",
+        "priority": "medium",
+        "details": "Add file rotation based on size/time, cleanup old files, handle disk space issues, and provide file management utilities.",
+        "testStrategy": "Test rotation policies and cleanup with various file sizes and time periods",
+        "dependencies": [
+          "4"
+        ]
+      },
+      {
+        "id": "8",
+        "title": "Create Status Indicators",
+        "description": "Add visual indicators showing plugin status and activity",
+        "status": "pending",
+        "priority": "low",
+        "details": "Implement status bar widget or notification system to show logging state, file locations, and any errors. Add quick actions for common operations.",
+        "testStrategy": "Verify status indicators update correctly and are easily accessible"
+      },
+      {
+        "id": "9",
+        "title": "Implement Quick Actions",
+        "description": "Add convenient actions for opening log files and managing plugin state",
+        "status": "pending",
+        "priority": "low",
+        "details": "Create actions for opening current log file, clearing logs, enabling/disabling logging. Register actions in appropriate menus and toolbars.",
+        "testStrategy": "Test actions accessibility and proper functionality",
+        "dependencies": [
+          "8"
+        ]
+      },
+      {
+        "id": "10",
+        "title": "Add Go-Specific Integration",
+        "description": "Enhance integration with Go-specific run configurations and tools",
+        "status": "pending",
+        "priority": "medium",
+        "details": "Ensure proper integration with 'go run', 'go test', 'go build' commands. Handle Go-specific console output patterns and metadata.",
+        "testStrategy": "Test with various Go projects and run configurations",
+        "dependencies": [
+          "3"
+        ]
+      },
+      {
+        "id": "11",
+        "title": "Performance Optimization",
+        "description": "Optimize plugin performance for handling large console outputs",
+        "status": "pending",
+        "priority": "medium",
+        "details": "Implement buffering strategies, memory management, and async processing. Ensure minimal impact on IDE performance during heavy console output.",
+        "testStrategy": "Performance testing with large output volumes and memory profiling",
+        "dependencies": [
+          "3",
+          "4"
+        ]
+      },
+      {
+        "id": "12",
+        "title": "Testing and Documentation",
+        "description": "Create comprehensive tests and user documentation",
+        "status": "pending",
+        "priority": "medium",
+        "details": "Write unit tests, integration tests, and create user documentation. Test plugin with various GoLand versions and Go projects.",
+        "testStrategy": "Achieve >80% code coverage and test with real-world scenarios"
+      }
+    ],
+    "metadata": {
+      "version": "1.0",
+      "created": "2025-01-27",
+      "project": "GoLand Console Log Plugin"
+    }
+  }
+}
