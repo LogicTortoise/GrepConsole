@@ -9,7 +9,9 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Pair;
 import krasa.grepconsole.filter.support.FilterState;
 import krasa.grepconsole.filter.support.GrepProcessor;
+import krasa.grepconsole.logfile.LogFileWriter;
 import krasa.grepconsole.model.GrepExpressionItem;
+import krasa.grepconsole.model.LogFileSettings;
 import krasa.grepconsole.model.Profile;
 import krasa.grepconsole.model.StreamBufferSettings;
 import krasa.grepconsole.plugin.GrepConsoleApplicationComponent;
@@ -43,6 +45,7 @@ public class MainInputFilter extends AbstractMatchingFilter implements InputFilt
 
 	private StreamBuffer streamBuffer;
 	private volatile boolean multiline = false;
+	private LogFileWriter logFileWriter;
 
 
 	public MainInputFilter(Project project, Profile profile, boolean filterBeforeGrepping, GrepFilter grepFilter) {
@@ -76,10 +79,27 @@ public class MainInputFilter extends AbstractMatchingFilter implements InputFilt
 			}
 		}
 		blankLineWorkaround = blankLineWorkaround || profile.isInputFilterBlankLineWorkaround();
+		
+		// Initialize log file writer (always enabled by default)
+		if (project != null) {
+			try {
+				LogFileSettings logFileSettings = GrepConsoleApplicationComponent.getInstance().getState().getLogFileSettings();
+				// Always initialize, as it's enabled by default
+				logFileWriter = LogFileWriter.getInstance(project, logFileSettings);
+			} catch (Exception e) {
+				// Log initialization failure but continue operation
+				log.warn("Failed to initialize LogFileWriter: " + e.getMessage(), e);
+			}
+		}
 	}
 
 	@Override
 	public List<Pair<String, ConsoleViewContentType>> applyFilter(String text, ConsoleViewContentType consoleViewContentType) {
+		// Write to log file if enabled
+		if (logFileWriter != null && text != null && !text.isEmpty()) {
+			logFileWriter.writeConsoleOutput(text, consoleViewContentType);
+		}
+		
 		if (consoleViewContentType != ConsoleViewContentType.USER_INPUT
 				&& streamBuffer != null
 				&& !Thread.holdsLock(streamBuffer.LOOP_GUARD)

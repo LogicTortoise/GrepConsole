@@ -158,6 +158,15 @@
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
         </action>
 
+        <action id="GrepConsole.ToggleLogFile" 
+                class="krasa.grepconsole.action.ToggleLogFileAction"
+                text="Toggle Console Log File Recording"
+                description="Enable/disable console output recording to log file"
+                icon="/krasa/grepconsole/icons/tail.svg">
+            <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+
 
         <action id="krasa.grepconsole.action.NextHighlight"
                 class="krasa.grepconsole.action.NextHighlightAction"

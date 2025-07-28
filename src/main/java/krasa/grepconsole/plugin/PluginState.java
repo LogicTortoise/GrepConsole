@@ -5,6 +5,7 @@ import krasa.grepconsole.Cloner;
 import krasa.grepconsole.grep.GrepCompositeModel;
 import krasa.grepconsole.integration.ThemeColors;
 import krasa.grepconsole.model.DomainObject;
+import krasa.grepconsole.model.LogFileSettings;
 import krasa.grepconsole.model.Profile;
 import krasa.grepconsole.model.StreamBufferSettings;
 import krasa.grepconsole.model.TailSettings;
@@ -26,6 +27,7 @@ public class PluginState extends DomainObject implements Cloneable {
 	private List<Profile> profiles = new ArrayList<>();
 	private TailSettings tailSettings;
 	private StreamBufferSettings streamBufferSettings;
+	private LogFileSettings logFileSettings;
 	private boolean allowRunConfigurationChanges = true;
 	private int version;
 	private List<GrepCompositeModel> grepHistory = new ArrayList<>();
@@ -94,6 +96,17 @@ public class PluginState extends DomainObject implements Cloneable {
 
 	public void setStreamBufferSettings(StreamBufferSettings streamBufferSettings) {
 		this.streamBufferSettings = streamBufferSettings;
+	}
+
+	public LogFileSettings getLogFileSettings() {
+		if (logFileSettings == null) {
+			logFileSettings = new LogFileSettings();
+		}
+		return logFileSettings;
+	}
+
+	public void setLogFileSettings(LogFileSettings logFileSettings) {
+		this.logFileSettings = logFileSettings;
 	}
 
 	public void setTailSettings(TailSettings tailSettings) {
@@ -174,6 +187,7 @@ public class PluginState extends DomainObject implements Cloneable {
 				"profiles=" + profiles +
 				", tailSettings=" + tailSettings +
 				", streamBufferSettings=" + streamBufferSettings +
+				", logFileSettings=" + logFileSettings +
 				", allowRunConfigurationChanges=" + allowRunConfigurationChanges +
 				"} " + super.toString();
 	}

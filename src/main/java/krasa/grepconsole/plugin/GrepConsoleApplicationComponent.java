@@ -9,6 +9,7 @@ import com.intellij.openapi.components.Storage;
 import com.intellij.util.messages.MessageBusConnection;
 import krasa.grepconsole.Cloner;
 import krasa.grepconsole.integration.LookAndFeelListener;
+import krasa.grepconsole.logfile.LogFileWriter;
 import krasa.grepconsole.model.GrepExpressionGroup;
 import krasa.grepconsole.model.GrepExpressionItem;
 import krasa.grepconsole.model.Profile;
@@ -91,7 +92,8 @@ public class GrepConsoleApplicationComponent
 
 	@Override
 	public void disposeComponent() {
-		// TODO: insert component disposal logic here
+		// Close all log file writers
+		LogFileWriter.closeAll();
 	}
 
 	@Override
