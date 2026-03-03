@@ -1,7 +1,6 @@
 package krasa.grepconsole.integration;
 
 import com.intellij.execution.ui.ConsoleViewContentType;
-import com.intellij.openapi.project.Project;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import krasa.grepconsole.filter.MainInputFilter;
 import krasa.grepconsole.logfile.LogFileWriter;
@@ -10,73 +9,87 @@ import krasa.grepconsole.model.Profile;
 
 import java.io.File;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 /**
- * 集成测试：验证日志文件记录功能
+ * Integration test for log file recording feature
  */
 public class LogFileIntegrationTest extends BasePlatformTestCase {
-    
+
     public void testLogFileSettingsDefaults() {
         LogFileSettings settings = new LogFileSettings();
-        
-        // 验证默认值
-        assertTrue("日志记录应该默认启用", settings.isEnabled());
-        assertEquals("默认日志路径", "logs/console.log", settings.getLogFilePath());
-        assertTrue("自动轮转应该默认启用", settings.isAutoRotate());
-        assertEquals("默认最大文件大小", 10 * 1024 * 1024, settings.getMaxFileSize());
+
+        assertTrue("Log recording should be enabled by default", settings.isEnabled());
+        assertEquals("Default log path", "logs/console.log", settings.getLogFilePath());
+        assertTrue("Auto rotate should be enabled by default", settings.isAutoRotate());
+        assertEquals("Default max file size", 10 * 1024 * 1024, settings.getMaxFileSize());
+        assertEquals("Default max age days", 7, settings.getMaxAgeDays());
     }
-    
+
     public void testLogFileWriterCreation() throws Exception {
-        // 创建临时项目目录
         File tempDir = createTempDirectory();
-        
+
         try {
             LogFileSettings settings = new LogFileSettings();
             settings.setLogFilePath("test-logs/console.log");
-            
-            // 模拟项目
-            Project mockProject = getProject();
-            
-            // 创建LogFileWriter实例
-            LogFileWriter writer = LogFileWriter.getInstance(mockProject, settings);
-            assertNotNull("LogFileWriter应该被成功创建", writer);
-            
-            // 测试写入功能
+
+            LogFileWriter writer = LogFileWriter.getInstance(tempDir.getAbsolutePath(), settings);
+            assertNotNull("LogFileWriter should be created successfully", writer);
+
             String testText = "Test log message from integration test";
             writer.writeConsoleOutput(testText, ConsoleViewContentType.NORMAL_OUTPUT);
-            
-            // 验证文件是否被创建和写入
-            // 注意：由于使用mock project，这里主要验证代码不会崩溃
-            
+
+            // Verify file was created
+            File logFile = new File(tempDir, "test-logs/console.log");
+            assertTrue("Log file should exist", logFile.exists());
+
+            String content = Files.readString(logFile.toPath());
+            assertTrue("Log content should contain test message", content.contains(testText));
+            // Verify new format (no brackets around type)
+            assertTrue("Log should use STDOUT: format", content.contains("STDOUT:"));
+
+            writer.closeAndRemove();
         } finally {
-            // 清理
             deleteDirectory(tempDir);
         }
     }
-    
+
+    public void testLogFileDisabledDoesNotWrite() throws Exception {
+        File tempDir = createTempDirectory();
+
+        try {
+            LogFileSettings settings = new LogFileSettings();
+            settings.setEnabled(false);
+            settings.setLogFilePath("test-logs/disabled.log");
+
+            LogFileWriter writer = LogFileWriter.getInstance(tempDir.getAbsolutePath(), settings);
+            assertNotNull("LogFileWriter should be created", writer);
+
+            writer.writeConsoleOutput("Should not be written", ConsoleViewContentType.NORMAL_OUTPUT);
+
+            File logFile = new File(tempDir, "test-logs/disabled.log");
+            assertFalse("Log file should not exist when disabled", logFile.exists());
+
+            writer.closeAndRemove();
+        } finally {
+            deleteDirectory(tempDir);
+        }
+    }
+
     public void testMainInputFilterIntegration() {
-        // 创建MainInputFilter实例
         Profile profile = new Profile();
         MainInputFilter filter = new MainInputFilter(profile, List.of());
-        
-        // 初始化filter（模拟正常的插件加载过程）
-        // 注意：在测试环境中，某些组件可能不可用
-        
-        // 测试applyFilter方法
+
         String testInput = "Test console output";
         var result = filter.applyFilter(testInput, ConsoleViewContentType.NORMAL_OUTPUT);
-        
-        // 验证过滤器没有崩溃
-        assertNotNull("过滤器应该返回结果（即使是null）", result);
+
+        assertNotNull("Filter should return result", result);
     }
-    
+
     private File createTempDirectory() throws Exception {
         return Files.createTempDirectory("grepconsole-test").toFile();
     }
-    
+
     private void deleteDirectory(File dir) {
         if (dir.exists()) {
             File[] files = dir.listFiles();

@@ -21,7 +21,7 @@ public class LogFileWriterTest {
         LogFileSettings settings = new LogFileSettings();
         
         // Test default values
-        assertFalse("Log file recording should be disabled by default", settings.isEnabled());
+        assertTrue("Log file recording should be enabled by default", settings.isEnabled());
         assertEquals("Default log file path", "logs/console.log", settings.getLogFilePath());
         assertTrue("Auto rotate should be enabled by default", settings.isAutoRotate());
         assertEquals("Default max file size", 10 * 1024 * 1024, settings.getMaxFileSize());

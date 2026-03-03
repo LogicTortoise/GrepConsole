@@ -16,6 +16,7 @@ import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.util.messages.MessageBusConnection;
 import krasa.grepconsole.grep.PinnedGrepConsolesState;
+import krasa.grepconsole.logfile.LogFileWriter;
 import krasa.grepconsole.tail.TailContentExecutor;
 import org.jetbrains.annotations.NotNull;
 
@@ -126,6 +127,8 @@ public class GrepProjectComponent implements ProjectComponent, PersistentStateCo
 	@Override
 	public void projectClosed() {
 		ServiceManager.getInstance().projectClosed(project);
+		// Clean up log file writers for this project to prevent memory leaks
+		LogFileWriter.closeForProject(project.getBasePath());
 	}
 
 	@NotNull

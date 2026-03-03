@@ -80,14 +80,12 @@ public class MainInputFilter extends AbstractMatchingFilter implements InputFilt
 		}
 		blankLineWorkaround = blankLineWorkaround || profile.isInputFilterBlankLineWorkaround();
 		
-		// Initialize log file writer (always enabled by default)
-		if (project != null) {
+		// Initialize log file writer
+		if (project != null && project.getBasePath() != null) {
 			try {
 				LogFileSettings logFileSettings = GrepConsoleApplicationComponent.getInstance().getState().getLogFileSettings();
-				// Always initialize, as it's enabled by default
-				logFileWriter = LogFileWriter.getInstance(project, logFileSettings);
+				logFileWriter = LogFileWriter.getInstance(project.getBasePath(), logFileSettings);
 			} catch (Exception e) {
-				// Log initialization failure but continue operation
 				log.warn("Failed to initialize LogFileWriter: " + e.getMessage(), e);
 			}
 		}

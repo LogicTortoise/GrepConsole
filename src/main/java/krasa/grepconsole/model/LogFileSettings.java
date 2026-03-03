@@ -13,7 +13,8 @@ public class LogFileSettings extends DomainObject {
     private int maxFiles = 5;
     private String encoding = "UTF-8";
     private boolean appendTimestamp = true;
-    
+    private int maxAgeDays = 7; // auto-cleanup files older than 7 days
+
     public boolean isEnabled() {
         return enabled;
     }
@@ -68,5 +69,13 @@ public class LogFileSettings extends DomainObject {
     
     public void setAppendTimestamp(boolean appendTimestamp) {
         this.appendTimestamp = appendTimestamp;
+    }
+
+    public int getMaxAgeDays() {
+        return maxAgeDays;
+    }
+
+    public void setMaxAgeDays(int maxAgeDays) {
+        this.maxAgeDays = maxAgeDays;
     }
 }
