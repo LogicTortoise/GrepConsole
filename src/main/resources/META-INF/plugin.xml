@@ -78,14 +78,14 @@
 
         <action id="GrepConsole.ClearHighlight" class="krasa.grepconsole.action.EditorClearHighlightAction"
                 text="Clear Grep Highlights in Editor"
-                description="Clear Highlights in Editor">
+                description="Clear highlights in editor">
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
         </action>
 
         <action id="ToggleEditorHighlight" class="krasa.grepconsole.action.ToggleEditorHighlightAction"
-                text="Toggle Highlight of All Occurrences (custom color)"
+                text="Toggle Highlight of All Occurrences (Custom Color, Case Insensitive)"
                 icon="/krasa/grepconsole/icons/highlight.svg"
-                description="Toggle highlight of all occurrences of the selected text in the editor. Opens a dialog to choose a color.">
+                description="Toggle highlight of all occurrences (case insensitive) of the selected text in the editor. Opens a dialog to choose a color.">
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
             <!--<add-to-group group-id="EditorPopupMenu"  anchor="first"  />-->
         </action>
@@ -93,7 +93,7 @@
         <action id="QuickToggleEditorHighlight" class="krasa.grepconsole.action.QuickToggleEditorHighlightCSAction"
                 text="Toggle Highlight of All Occurrences"
                 icon="/krasa/grepconsole/icons/highlight.svg"
-                description="Toggle highlight of all occurrences (case sensitive) of the selected text in the editor - with predefined colors">
+                description="Toggle highlight of all occurrences (CASE SENSITIVE) of the selected text in the editor - with predefined colors">
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
             <add-to-group group-id="EditorPopupMenu" anchor="first"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt F3"/>
@@ -109,14 +109,14 @@
         </action>
 
         <action id="GrepConsole.Highlight" class="krasa.grepconsole.action.EditorHighlightAction"
-                text="Highlight Editor according to Grep Console settings"
+                text="Highlight Editor According to Grep Console Settings"
                 icon="/krasa/grepconsole/icons/highlight.svg"
-                description="Highlight Editor according to Grep Console settings">
+                description="Highlight editor according to grep console settings">
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
         </action>
         <action id="GrepConsole.OpenFileInConsole" class="krasa.grepconsole.action.TailFileInConsoleAction"
                 text="Tail File in Console..."
-                description="Tail File in Console..."
+                description="Tail file in console..."
                 icon="/krasa/grepconsole/icons/tail.svg"
         >
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
@@ -132,7 +132,7 @@
         <action id="GrepConsole.OpenCurrentFileInConsole"
                 class="krasa.grepconsole.action.TailCurrentFileInConsoleAction"
                 text="Tail Current File in Console"
-                description="Tail Current Editor File in Console"
+                description="Tail current editor file in console"
                 icon="/krasa/grepconsole/icons/tail.svg"
         >
             <add-to-group group-id="GrepConsole.ToolsMenu" anchor="last"/>
@@ -184,13 +184,23 @@
                     text="Grep"
                     description="Open a new filter/grep console"
                     icon="/krasa/grepconsole/icons/filter.svg"
-            />
+            >
+                <keyboard-shortcut keymap="$default" first-keystroke="control alt shift ADD"/>
+                <keyboard-shortcut keymap="$default" first-keystroke="control alt shift EQUALS"/>
+            </action>
             <action id="GrepConsole.AddGrepConsoleAction"
                     class="krasa.grepconsole.grep.actions.AddGrepConsoleAction"
                     text="Add Grep"
                     description="As OR regex to an existing grep console"
                     icon="/krasa/grepconsole/icons/filter.svg"
             />
+            <action id="GrepConsole.EditCurrentGrepAction"
+                    class="krasa.grepconsole.grep.actions.EditCurrentGrepAction"
+                    text="Edit Current Grep"
+                    description="Focus current Grep"
+            >
+                <keyboard-shortcut keymap="$default" first-keystroke="ESCAPE"/>
+            </action>
             <separator/>
             <action id="GrepConsole.AddHighlightAction"
                     class="krasa.grepconsole.action.AddHighlightAction"
@@ -211,7 +221,25 @@
                     class="krasa.grepconsole.grep.actions.AddExpressionAction"
                     text="Add Expression (or double click on the panel)"
                     icon="/krasa/grepconsole/icons/add.svg"
-            />
+            >
+                <keyboard-shortcut keymap="$default" first-keystroke="control ADD"/>
+                <keyboard-shortcut keymap="$default" first-keystroke="control shift EQUALS"/>
+            </action>
+
+            <action id="GrepConsole.RemoveExpressionAction"
+                    class="krasa.grepconsole.grep.actions.RemoveExpressionAction"
+                    text="Remove Expression (or close grep panel)"
+            >
+                <keyboard-shortcut keymap="$default" first-keystroke="control MINUS"/>
+                <keyboard-shortcut keymap="$default" first-keystroke="control SUBTRACT"/>
+            </action>
+            <action id="GrepConsole.JumpToConsoleOrRemoveExpressionAction"
+                    class="krasa.grepconsole.grep.actions.JumpToConsoleOrRemoveExpressionAction"
+                    text="Jump to Console or Remove Grep Expression If Empty"
+            >
+                <keyboard-shortcut keymap="$default" first-keystroke="ESCAPE"/>
+            </action>
+
             <action id="GrepConsole.ApplyAction"
                     class="krasa.grepconsole.grep.actions.ApplyAction"
                     text="Apply for New Lines [Ctrl/Alt + Enter]; Toggle On Change Trigger [Ctrl+Click]"

@@ -3,14 +3,13 @@ package krasa.grepconsole.grep.gui;
 
 import com.intellij.find.FindBundle;
 import com.intellij.icons.AllIcons;
-import com.intellij.openapi.actionSystem.ActionUpdateThread;
-import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.ShortcutSet;
-import com.intellij.openapi.actionSystem.Toggleable;
+import com.intellij.ide.DataManager;
+import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.actionSystem.ex.ActionUtil;
 import com.intellij.openapi.actionSystem.ex.TooltipDescriptionProvider;
 import com.intellij.openapi.actionSystem.ex.TooltipLinkProvider;
 import com.intellij.openapi.actionSystem.impl.ActionButton;
+import com.intellij.openapi.editor.actions.EditorActionUtil;
 import com.intellij.openapi.project.DumbAwareToggleAction;
 import com.intellij.openapi.util.IconLoader;
 import com.intellij.ui.ClickListener;
@@ -22,36 +21,38 @@ import krasa.grepconsole.grep.GrepCompositeModel;
 import krasa.grepconsole.grep.GrepModel;
 import krasa.grepconsole.utils.UiUtils;
 import org.jetbrains.annotations.Nls;
+import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
-import java.util.Objects;
+import java.awt.event.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
-public class MyGrepSearchTextArea extends MySearchTextArea {
-	public static final Icon EXCLUDE = IconLoader.getIcon("/krasa/grepconsole/icons/exclMark.svg", MyGrepSearchTextArea.class);
-	public static final Icon EXCLUDE_HOVER = IconLoader.getIcon("/krasa/grepconsole/icons/exclMark_hover.svg", MyGrepSearchTextArea.class);
-	public static final Icon EXCLUDE_SELECTED = IconLoader.getIcon("/krasa/grepconsole/icons/exclMark_selected.svg", MyGrepSearchTextArea.class);
+public class MyGrepSearchTextArea extends MySearchTextArea implements com.intellij.openapi.actionSystem.DataProvider {
+	public static final DataKey<MyGrepSearchTextArea> GREP_PANEL_TEXT_AREA = DataKey.create("GrepPanelTextArea");
+
+	public final Icon EXCLUDE = IconLoader.getIcon("/krasa/grepconsole/icons/exclMark.svg", MyGrepSearchTextArea.class);
+	public final Icon EXCLUDE_HOVER = IconLoader.getIcon("/krasa/grepconsole/icons/exclMark_hover.svg", MyGrepSearchTextArea.class);
+	public final Icon EXCLUDE_SELECTED = IconLoader.getIcon("/krasa/grepconsole/icons/exclMark_selected.svg", MyGrepSearchTextArea.class);
 
 	private final AtomicBoolean caseSensitive;
 	private final AtomicBoolean wholeWords;
 	private final AtomicBoolean regex;
 	private final AtomicBoolean wholeLine;
 	private final AtomicBoolean exclude;
-	private GrepPanel grepPanel;
-	private String previousExpression;
 
 	public MyGrepSearchTextArea(GrepPanel grepPanel, GrepModel model) {
-		super(createJbTextArea(), true);
-		this.grepPanel = grepPanel;
-		getTextArea().addKeyListener(myEnterRedispatcher);
-
+		super(createJbTextArea(), true, grepPanel);
+		getTextArea().addKeyListener(myRedispatcher);
+		getTextArea().addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent e) {
+				grepPanel.saveLastFocusLocation(getTextArea());
+			}
+		});
 
 		caseSensitive = new AtomicBoolean();
 		MySwitchStateToggleAction myCaseSensitiveAction =
@@ -87,7 +88,7 @@ public class MyGrepSearchTextArea extends MySearchTextArea {
 			@Override
 			public boolean onClick(@NotNull MouseEvent mouseEvent, int i) {
 				if (mouseEvent.getButton() == 2) {
-					removeFromGrepPanel();
+					removeFromGrepPanel(AnActionEvent.createFromInputEvent(mouseEvent, "GREP_CONSOLE_PANEL", new Presentation(), DataManager.getInstance().getDataContext(grepPanel)));
 					return true;
 				}
 				return false;
@@ -111,22 +112,39 @@ public class MyGrepSearchTextArea extends MySearchTextArea {
 				}
 			}
 			getTextArea().setForeground(UIUtil.getTextFieldForeground());
-			String newExpression = MyGrepSearchTextArea.this.getTextArea().getText();
-			if (!Objects.equals(previousExpression, newExpression)) {
-				grepPanel.textExpressionChanged();
-			}
+			grepPanel.textExpressionChanged();
 		});
 
 	}
 
-	private final KeyAdapter myEnterRedispatcher = new KeyAdapter() {
+	private final KeyAdapter myRedispatcher = new KeyAdapter() {
 		@Override
 		public void keyPressed(KeyEvent e) {
-			if (e.getKeyCode() == KeyEvent.VK_ENTER && grepPanel != null) {
-				grepPanel.dispatchEvent(e);
+			if (grepPanel != null) {
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					grepPanel.dispatchEvent(e);
+				}
+
+				if (e.getKeyCode() == KeyEvent.VK_PAGE_UP) {
+					EditorActionUtil.moveCaretPageUp(grepPanel.getConsole().getEditor(), false);
+					e.consume();
+				} else if (e.getKeyCode() == KeyEvent.VK_PAGE_DOWN) {
+					EditorActionUtil.moveCaretPageDown(grepPanel.getConsole().getEditor(), false);
+					e.consume();
+				} else if (e.getKeyCode() == KeyEvent.VK_UP) {
+					EditorActionUtil.moveCaretRelativelyAndScroll(grepPanel.getConsole().getEditor(), 0, -1, false);
+					e.consume();
+				} else if (e.getKeyCode() == KeyEvent.VK_DOWN) {
+					EditorActionUtil.moveCaretRelativelyAndScroll(grepPanel.getConsole().getEditor(), 0, 1, false);
+					e.consume();
+//				} else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+//					escapeAction(AnActionEvent.createFromInputEvent(e, "GREP_CONSOLE_PANEL", new Presentation(), DataManager.getInstance().getDataContext(MyGrepSearchTextArea.this.grepPanel)));
+//					e.consume();
+				}
 			}
 		}
 	};
+
 
 	private static JBTextArea createJbTextArea() {
 		JBTextArea innerTextComponent = new JBTextArea();
@@ -141,13 +159,22 @@ public class MyGrepSearchTextArea extends MySearchTextArea {
 	}
 
 	public void load(GrepModel grepModel) {
-		previousExpression = grepModel.getExpression();
-
 		caseSensitive.set(grepModel.isCaseSensitive());
 		regex.set(grepModel.isRegex());
 		wholeWords.set(grepModel.isCaseSensitive());
 		exclude.set(grepModel.isExclude());
 		getTextArea().setText(grepModel.getExpression());
+	}
+
+	@Override
+	public @Nullable Object getData(@NotNull @NonNls String s) {
+		if (GrepPanel.GREP_PANEL.is(s)) {
+			return grepPanel;
+		}
+		if (GREP_PANEL_TEXT_AREA.is(s)) {
+			return this;
+		}
+		return null;
 	}
 
 	//
@@ -163,9 +190,10 @@ public class MyGrepSearchTextArea extends MySearchTextArea {
 //
 //	protected void updateGrepOptions(GrepOptionsItem selectedItem) {
 //		if (selectedItem != null) {
-////			wholeLine.setSelected(selectedItem.isWholeLine());
-////			regex.setSelected(selectedItem.isRegex());
-////			matchCase.setSelected(selectedItem.isCaseSensitive());
+
+	/// /			wholeLine.setSelected(selectedItem.isWholeLine());
+	/// /			regex.setSelected(selectedItem.isRegex());
+	/// /			matchCase.setSelected(selectedItem.isCaseSensitive());
 //		}
 //	}
 	private final class MySwitchStateToggleAction extends DumbAwareToggleAction implements TooltipLinkProvider, TooltipDescriptionProvider {

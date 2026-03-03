@@ -1,5 +1,6 @@
 package krasa.grepconsole.integration;
 
+import com.intellij.execution.actions.ClearConsoleAction;
 import com.intellij.execution.actions.ConsoleActionsPostProcessor;
 import com.intellij.execution.impl.ConsoleViewImpl;
 import com.intellij.execution.ui.ConsoleView;
@@ -10,6 +11,7 @@ import krasa.grepconsole.action.MoveErrorStreamToTheBottomAction;
 import krasa.grepconsole.action.NextHighlightAction;
 import krasa.grepconsole.action.OpenConsoleSettingsAction;
 import krasa.grepconsole.action.PreviousHighlightAction;
+import krasa.grepconsole.model.Profile;
 import krasa.grepconsole.plugin.ServiceManager;
 import krasa.grepconsole.stats.StatisticsManager;
 import krasa.grepconsole.stats.action.ShowHideStatisticsConsolePanelAction;
@@ -24,9 +26,6 @@ public class MyConsoleActionsPostProcessor extends ConsoleActionsPostProcessor {
 	@NotNull
 	@Override
 	public AnAction[] postProcess(@NotNull ConsoleView console, @NotNull AnAction[] actions) {
-		ServiceManager serviceManager = ServiceManager.getInstance();
-		serviceManager.createHighlightFilterIfMissing(console);
-
 		if (console instanceof ConsoleViewImpl) {
 			StatisticsManager.createStatisticsPanels((com.intellij.execution.impl.ConsoleViewImpl) console);
 		}
@@ -46,7 +45,23 @@ public class MyConsoleActionsPostProcessor extends ConsoleActionsPostProcessor {
 			}
 		}
 		anActions.addAll(Arrays.asList(actions));
-		return anActions.toArray(new AnAction[anActions.size()]);
+
+        Profile profile = ServiceManager.getInstance().getProfile(console);
+        moveClearToTop(profile, anActions);
+
+		return anActions.toArray(new AnAction[0]);
+	}
+
+    public static void moveClearToTop(Profile profile, ArrayList<AnAction> anActions) {
+        if (profile.isMoveClearAll()) {
+            for (int i = 0; i < anActions.size(); i++) {
+                if (anActions.get(i) instanceof ClearConsoleAction) {
+                    AnAction clearAction = anActions.remove(i); // Remove the ClearAction
+                    anActions.add(0, clearAction); // Add it at the first position
+                    break; // Exit loop after moving the first ClearAction found
+                }
+			}
+		}
 	}
 
 	/**
@@ -65,7 +80,7 @@ public class MyConsoleActionsPostProcessor extends ConsoleActionsPostProcessor {
 		anActions.add(new OpenConsoleSettingsAction(console));
 		anActions.add(new Separator());
 		anActions.addAll(Arrays.asList(super.postProcessPopupActions(console, actions)));
-		return anActions.toArray(new AnAction[anActions.size()]);
+		return anActions.toArray(new AnAction[0]);
 	}
 
 
